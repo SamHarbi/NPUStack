@@ -19,6 +19,10 @@
         "url": "http://mcp-git:8083/",
         "disabled": false,
         "oauth": false,
+        "headers": {
+          "X-MCP-Toolsets": "repos,issues,pull_requests,actions",
+          "X-MCP-Exclude-Tools": "actions_run_trigger"
+        },
         "timeout": {
           "startup": 120000,
           "catalog": 120000,
