@@ -13,6 +13,8 @@
 :8083 {
 	reverse_proxy 127.0.0.1:8084 {
 		header_up Authorization "Bearer {env.GITHUB_PERSONAL_ACCESS_TOKEN}"
+		# The upstream binds to loopback and rejects non-loopback Host headers.
+		header_up Host 127.0.0.1:8084
 		# Streamable HTTP uses SSE; do not buffer responses.
 		flush_interval -1
         # Retry while the GitHub MCP server is still starting.
