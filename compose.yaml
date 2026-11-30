@@ -19,6 +19,7 @@ networks:
 volumes:
     opencode_workspace:
     fastflowlm_config:
+    open_webui_data:
 
 services:
   fastflowlm:
@@ -68,6 +69,28 @@ services:
       - cross_container
     expose:
       - "52625"
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "${OPEN_WEBUI_PORT:-3000}:8080"
+    environment:
+      - OPENAI_API_BASE_URL=http://fastflowlm:52625/v1
+      - OPENAI_API_BASE_URLS=http://fastflowlm:52625/v1
+      - OPENAI_API_KEY=dummy-key
+      - OPENAI_API_KEYS=dummy-key
+      - ENABLE_OPENAI_API=true
+      - WEBUI_AUTH=false
+      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
+      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
+    volumes:
+      - open_webui_data:/app/backend/data
+    networks:
+      - cross_container
+    depends_on:
+      - fastflowlm
 
   opencode:
     image: ghcr.io/samharbi/opencode-npu-stack:latest

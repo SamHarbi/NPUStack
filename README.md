@@ -91,6 +91,14 @@ podman compose up
 ```
 Docker may also work, but NPUStack is tested and was designed with Podman in mind.
 
+OpenWebUI is available at [http://localhost:3000](http://localhost:3000). It connects to FastFlowLM over the compose network at `http://fastflowlm:52625/v1`; set `OPEN_WEBUI_PORT` to change the host port.
+
+<p align="center">
+  <img src="./images/showcase-openwebui.png" width="85%" alt="OpenWebUI chat round-trip on NPUStack">
+  <br>
+  <em>OpenWebUI connected to the FastFlowLM local NPU backend</em>
+</p>
+
 ### 4. Install systemd service for on-start launch (Optional)
 
 See: [Runner Readme](./runner/README.md)
