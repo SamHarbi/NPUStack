@@ -1,15 +1,30 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "fastflowlm/qwen3.5:9b",
+  "snapshots": false,
   "mcp": {
-    "github": {
-      "type": "remote",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "enabled": true,
-      "oauth": false,
-      "headers": {
-        "Authorization": "Bearer {env:GITHUB_PAT}"
+      "git": {
+        "type": "remote",
+        "url": "http://mcp-git:8082/mcp",
+        "disabled": false,
+        "oauth": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        }
+      },
+      "github": {
+        "type": "remote",
+        "url": "http://mcp-git:8083/",
+        "disabled": false,
+        "oauth": false,
+        "timeout": {
+          "startup": 120000,
+          "catalog": 120000,
+          "execution": 120000
+        }
       }
-    }
   },
   "provider": {
     "fastflowlm": {
@@ -36,7 +51,7 @@
         "qwen3.8-dflash2:27b": {
           "name": "Qwen3.8 27B (DFlash 2 draft)"
         },
-        "nemotron3.5-bolt-dflash-flash:e4b": { 
+        "nemotron3.5-bolt-dflash-flash:e4b": {
           "name": "NVIDIA-Nemotron-3.5-Bolt-E4B — DFlash Flash"
         },
         "gemma4-it:e4b": {

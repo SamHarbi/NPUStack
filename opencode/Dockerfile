@@ -2,16 +2,18 @@
 # ghcr.io/anomalyco/opencode:2.2.6, digest as published on the GHCR package
 # page (https://github.com/anomalyco/opencode/pkgs/container/opencode).
 # Re-resolve before upgrading.
-ARG OPENCODE_IMAGE=ghcr.io/anomalyco/opencode:2.2.6@sha256:520b2d66e7bebad4548de65c8033ed44277dfe4163471c80fe729fe17f748d97
+ARG OPENCODE_IMAGE=ghcr.io/anomalyco/opencode:latest
 FROM ${OPENCODE_IMAGE}
 
 LABEL org.opencontainers.image.description="NPUStack OpenCode agent-development environment"
 
 # The upstream image is Alpine-based (apk/musl). It already bundles bun
 # and ripgrep; we verify bun below instead of reinstalling it.
+#
+# Deliberately no git and no GitHub CLI: the agent reaches git and GitHub
+# only through the mcp-git container, which holds the GitHub token. The
+# agent container never receives that token.
 RUN apk add --no-cache \
-        git \
-        github-cli \
         openssh-client \
         curl \
         jq \
@@ -32,8 +34,6 @@ RUN apk add --no-cache \
     # Verify the tools agents rely on, including bun from the base layer.
     && opencode --version \
     && rg --version \
-    && git --version \
-    && gh --version \
     && jq --version \
     && fd --version \
     && python3 --version \

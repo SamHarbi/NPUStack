@@ -22,6 +22,9 @@ jobs:
           - name: opencode-npu-stack
             context: ./opencode/
             file: ./opencode/Dockerfile
+          - name: mcp-git-npu-stack
+            context: ./mcp-server-git/
+            file: ./mcp-server-git/Dockerfile
 
     steps:
       - name: Checkout repository

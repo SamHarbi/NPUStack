@@ -1,0 +1,22 @@
+# Caddy is the only public listener for GitHub's MCP server.
+#
+# GitHub's official MCP server authenticates every request from the
+# Authorization header and does not read GITHUB_PERSONAL_ACCESS_TOKEN
+# itself in HTTP mode. Caddy injects that header inside this container so
+# the OpenCode agent can reach the endpoint without ever seeing the PAT.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8083 {
+	reverse_proxy 127.0.0.1:8084 {
+		header_up Authorization "Bearer {env.GITHUB_PERSONAL_ACCESS_TOKEN}"
+		# Streamable HTTP uses SSE; do not buffer responses.
+		flush_interval -1
+        # Retry while the GitHub MCP server is still starting.
+		lb_try_duration 5s
+		lb_try_interval 250ms
+	}
+}

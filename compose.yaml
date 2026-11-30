@@ -5,7 +5,7 @@
 #   podman compose --profile registry up -d   # also start the local registry
 #
 # Profiles:
-#   (default)  fastflowlm, opencode, squid
+#   (default)  fastflowlm, opencode, mcp-git, squid
 #
 # Networking parity and secrets/env handling are tracked in PUB-010 and
 # PUB-012. The opencode service builds from ./opencode (PUB-025).
@@ -17,12 +17,14 @@ networks:
     driver: bridge        # only squid joins this one, access to host through this
 
 volumes:
-    opencode_workspace:
+    opencode_v2_workspace:
     fastflowlm_config:
 
 services:
   fastflowlm:
     image: ghcr.io/samharbi/fastflowlm-npu-stack:latest
+    build: 
+      context: ./fastflowlm/
     restart: unless-stopped
     stop_signal: SIGINT
     read_only: true
@@ -54,14 +56,13 @@ services:
       - HTTPS_PROXY=http://squid:3128
       - http_proxy=http://squid:3128
       - https_proxy=http://squid:3128
-      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
-      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
+      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
+      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
     command: >
       sh -c "
       whoami &&
       flm validate &&
       echo 'Starting FastFlowLM server...' &&
-      flm pull qwen3.8-dflash2:27b &&
       exec flm serve --socket 20 --q-len 20 --ctx-len 262144 --host 0.0.0.0 --port 52625
       "
     networks:
@@ -71,6 +72,8 @@ services:
 
   opencode:
     image: ghcr.io/samharbi/opencode-npu-stack:latest
+    build: 
+      context: ./opencode/
     container_name: opencode
     restart: unless-stopped
     command: serve --hostname 0.0.0.0 --port 8080
@@ -86,8 +89,9 @@ services:
     expose:
       - "8081"
     env_file:
-      - ./config/secrets.env
+      - ./config/opencode.env
     environment:
+      - HOME=/workspace
       - OPENAI_API_BASE_URL=http://fastflowlm:52625/v1   # was host.docker.internal, see notes
       - OPENAI_API_KEY=${OPENAI_API_KEY:-dummy-key}
       # Forward proxy for outbound traffic (model downloads etc.)
@@ -96,18 +100,18 @@ services:
       - HTTPS_PROXY=http://squid:3128
       - http_proxy=http://squid:3128
       - https_proxy=http://squid:3128
-      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
-      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
+      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
+      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
     volumes:
-      - opencode_workspace:/workspace:rw
+      - opencode_v2_workspace:/workspace:rw,U
       - ./config/opencode.json:/workspace/.config/opencode/opencode.json
-      - ./data/opencode-share:/root/.local/share/opencode:rw
     networks:
       - cross_container
 
   squid:
     image: ubuntu/squid:latest
     container_name: squid
+    stop_grace_period: 5s
     restart: unless-stopped
     user: "1000:1000"
     read_only: true
@@ -126,15 +130,39 @@ services:
     networks:
       - cross_container   # talks to apps, serves fastflowlm's proxy requests
       - egress            # outbound internet access
-
-    # mcp-git:
-    #   build:
-    #     context: ./mcp-server-git/
-    #   container_name: mcp-server-git
-    #   env_file:
-    #   - ./config/secrets.env
-    #   ports:
-    #     - "8082:8082"
-    #   volumes:
-    #     - opencode_workspace:/workspace:rw
-    #   restart: unless-stopped
+  
+  mcp-git:
+    image: ghcr.io/samharbi/mcp-git-npu-stack:latest
+    build:
+      context: ./mcp-server-git/
+    container_name: mcp-git
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    env_file:
+      - ./config/git.env
+    environment:
+      - HOME=/tmp
+      - XDG_CONFIG_HOME=/tmp/.config
+      - XDG_DATA_HOME=/tmp/.local/share
+      # GitHub's MCP server reaches api.github.com through the allowlisted
+      # forward proxy, like the other app containers.
+      - HTTP_PROXY=http://squid:3128
+      - HTTPS_PROXY=http://squid:3128
+      - http_proxy=http://squid:3128
+      - https_proxy=http://squid:3128
+      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
+      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,mcp-git
+    volumes:
+      - opencode_v2_workspace:/workspace:rw
+    expose:
+      - "8082"   # general-purpose git MCP server
+      - "8083"   # GitHub MCP server, fronted by Caddy
+    networks:
+      - cross_container
