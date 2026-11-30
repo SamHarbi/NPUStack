@@ -1,4 +1,4 @@
-# mcp-git — unified git and GitHub MCP container
+# mcp-git — unified git, GitHub, and clone MCP container
 
 `mcp-git` is the only container in NPUStack that has git and a GitHub
 token. The OpenCode agent container has neither, so the agent can touch
@@ -14,13 +14,15 @@ in the root `compose.yaml`.
 | `8082` | `mcp-server-git` | General-purpose git MCP server, endpoint `/mcp` |
 | `8083` | Caddy | GitHub's official MCP server, token injected locally |
 | `8084` | `github-mcp-server` | Raw GitHub MCP server, loopback-only inside the container |
+| `8085` | `only-git-clone-mcp` | Clone repositories into the shared workspace, endpoint `/mcp` |
 
-`8082` and `8083` are exposed on the internal `cross_container` network.
-They are not published to the host, so no other machine can reach them.
+`8082`, `8083`, and `8085` are exposed on the internal `cross_container`
+network. They are not published to the host, so no other machine can reach
+them.
 
-The two MCP servers are independent processes. There is no custom router
-or middleware between them: each keeps its own port and speaks the
-standard MCP Streamable HTTP transport.
+The three MCP servers are independent processes. Caddy only fronts the
+GitHub server to inject its authorization header. Each MCP server speaks
+the standard MCP Streamable HTTP transport on its own port.
 
 ## Why Caddy
 
@@ -44,18 +46,19 @@ The relevant files are [`Caddyfile`](./Caddyfile) and
 The `opencode_workspace` volume is mounted at `/workspace` in both the
 `opencode` and `mcp-git` containers.
 
-The workspace must already contain a git repository when the container
-starts. Cloning through MCP is not implemented yet (out of scope for
-issue #34), so clone or initialise the repository from the host before
-starting the stack.
+The clone MCP server writes repositories into the shared `/workspace`
+volume at `/workspace/<owner>/<name>`. It supports public clones without a
+token and private clones using `GITHUB_PERSONAL_ACCESS_TOKEN`. Private
+repository access is limited by the token's permissions and repository
+selection.
 
 ## Secrets
 
 Only `config/git.env` is mounted here. It contains:
 
 - `GITHUB_PERSONAL_ACCESS_TOKEN` — used by the GitHub MCP server through
-  Caddy. If it is empty, the container still starts the git MCP server and
-  logs that the GitHub endpoint is disabled.
+  Caddy and by the clone MCP server for private repository clones. If it is
+  empty, GitHub MCP is disabled and only public repositories can be cloned.
 - Optional `GIT_AUTHOR_*` / `GIT_COMMITTER_*` variables for commits made
   through the git MCP server.
 
@@ -68,7 +71,14 @@ never visible here. See [`../config/git.env.example`](../config/git.env.example)
 branch, checkout, merge, add, commit, reset, show, remote). It does not
 clone, fetch, pull or push. Remote GitHub operations (repositories,
 issues, pull requests, actions, and so on) go through GitHub's official
-MCP server on `8083`.
+MCP server on `8083`. The `clone_repository` tool from
+`only-git-clone-mcp` is available on `8085`.
+
+The clone server source is a private Git submodule. Clone NPUStack with
+recursive submodules and make sure your GitHub credentials can read
+`SamHarbi/only-git-clone-mcp`. The image build workflow also needs a
+`SUBMODULES_TOKEN` repository secret with read-only Contents access to that
+repository so its recursive checkout can initialize the submodule.
 
 ## Build and run
 

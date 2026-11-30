@@ -164,5 +164,6 @@ services:
     expose:
       - "8082"   # general-purpose git MCP server
       - "8083"   # GitHub MCP server, fronted by Caddy
+      - "8085"   # repository-cloning MCP server
     networks:
       - cross_container

@@ -33,7 +33,7 @@ Run models locally on an AMD NPU in OpenCode such as Qwen3.8, DeepSeek, Gemma or
 - **FastFlowLM**: Configured NPU runtime backend server.
 - **OpenCode Server (Web)**: NPU, Bring your own API or use a hosted model provided by the OG developers. 
 - **Squid**: Forward and reverse proxy gating internal NPUStack network and host / the internet. Extra layer of control to keep Agents in check, especially once planned browser tools get added in a future version.
-- **MCP Git**: Unified git and GitHub MCP container. It holds the GitHub token, shares the agent workspace volume, and exposes separate git and GitHub MCP endpoints on the internal network. Agents can use GitHub without ever seeing your credentials.
+- **MCP Git**: Unified git, GitHub, and repository-cloning MCP container. It holds the GitHub token, shares the agent workspace volume, and exposes separate endpoints on the internal network. Agents can use GitHub and clone repositories without ever seeing your credentials.
 - **Steel Browser (Planned)**: All Agent browser activity goes through Steel for first-class agent support and security when browsing the web.
 - **Playwright (Planned)**: Browser control tools, for interacting with Steel and visually testing localhost web changes
 - **LlamaFirewall (Planned)**: ML Middleware to catch compromised behavior in Agent behavior such as prompt injection originating from untrusted web sources. 

@@ -1,9 +1,9 @@
 # Unified git container for NPUStack.
 #
-# One container serves two independent MCP endpoints over the internal
-# compose network:
+# One container serves three MCP endpoints over the internal compose network:
 #   :8082  general-purpose git MCP server (mcp-server-git)
 #   :8083  GitHub's official MCP server, fronted by Caddy
+#   :8085  repository-cloning MCP server
 #
 # Caddy injects the GitHub token inside this container, so the agent
 # container never receives it. There is no custom router: each upstream
@@ -17,7 +17,7 @@ FROM caddy:2.11.9-alpine AS caddy
 
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
-LABEL org.opencontainers.image.description="NPUStack unified git and GitHub MCP server"
+LABEL org.opencontainers.image.description="NPUStack unified git, GitHub, and clone MCP server"
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -32,6 +32,13 @@ COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
 # Pin the git MCP server so rebuilds are reproducible.
 RUN uv pip install --system --no-cache "mcp-server-git==2026.11.18"
 
+COPY external/only-git-clone-mcp/requirements.txt /opt/clone-mcp/requirements.txt
+RUN uv venv --python 3.12 /opt/clone-mcp-venv && \
+    uv pip install --python /opt/clone-mcp-venv/bin/python \
+        -r /opt/clone-mcp/requirements.txt
+COPY external/only-git-clone-mcp/git_clone.py \
+     external/only-git-clone-mcp/mcp_git_server.py /opt/clone-mcp/
+
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 0755 /usr/local/bin/entrypoint.sh
@@ -45,6 +52,6 @@ ENV HOST=0.0.0.0 \
     XDG_DATA_HOME=/tmp/.local/share \
     PYTHONDONTWRITEBYTECODE=1
 
-EXPOSE 8082 8083
+EXPOSE 8082 8083 8085
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]

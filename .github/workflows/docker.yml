@@ -30,6 +30,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
+          # The clone MCP source is a private submodule in another repository.
+          # Set SUBMODULES_TOKEN with read access to that repository.
+          token: ${{ secrets.SUBMODULES_TOKEN || secrets.GITHUB_TOKEN }}
           submodules: recursive
 
       - name: Set up Docker Buildx

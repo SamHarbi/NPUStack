@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Supervise the git MCP server, GitHub's MCP server and Caddy in one
+# Supervise the git MCP servers, GitHub's MCP server and Caddy in one
 # container. The container stops as a unit as soon as any child exits.
 set -Eeuo pipefail
 
@@ -19,6 +19,15 @@ trap shutdown TERM INT
 
 echo "mcp-git: starting git MCP server on 0.0.0.0:${PORT:-8082}" >&2
 mcp-server-git --transport streamable-http &
+pids+=("$!")
+
+echo "mcp-git: starting clone MCP server on 0.0.0.0:8085" >&2
+PAT="${GITHUB_PERSONAL_ACCESS_TOKEN:-}" \
+	HOST=0.0.0.0 \
+	PORT=8085 \
+	MCP_PATH=/mcp \
+	CLONE_ROOT=/workspace \
+	/opt/clone-mcp-venv/bin/python /opt/clone-mcp/mcp_git_server.py &
 pids+=("$!")
 
 if [[ -n "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]]; then
