@@ -1,11 +1,14 @@
 # NPUStack — single compose entrypoint (PUB-007)
 #
 # Usage:
-#   podman compose up -d            # or: docker compose up -d
-#   podman compose --profile registry up -d   # also start the local registry
+#   podman compose up -d                         # FastFlowLM and squid
+#   podman compose --profile opencode up -d      # also start OpenCode
+#   podman compose --profile openwebui up -d     # also start OpenWebUI
 #
 # Profiles:
-#   (default)  fastflowlm, opencode, squid
+#   (default)  fastflowlm, squid
+#   opencode   OpenCode
+#   openwebui  OpenWebUI
 #
 # Networking parity and secrets/env handling are tracked in PUB-010 and
 # PUB-012. The opencode service builds from ./opencode (PUB-025).
@@ -72,19 +75,14 @@ services:
 
   open-webui:
     image: ghcr.io/open-webui/open-webui:v0.13.5
+    profiles:
+      - openwebui
     container_name: open-webui
     restart: unless-stopped
     ports:
       - "${OPEN_WEBUI_PORT:-3000}:8080"
-    environment:
-      - OPENAI_API_BASE_URL=http://fastflowlm:52625/v1
-      - OPENAI_API_BASE_URLS=http://fastflowlm:52625/v1
-      - OPENAI_API_KEY=dummy-key
-      - OPENAI_API_KEYS=dummy-key
-      - ENABLE_OPENAI_API=true
-      - WEBUI_AUTH=false
-      - NO_PROXY=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
-      - no_proxy=localhost,127.0.0.1,fastflowlm,open-webui,opencode,github-mcp-server
+    env_file:
+      - ./openwebui.example.env
     volumes:
       - open_webui_data:/app/backend/data
     networks:
@@ -94,6 +92,8 @@ services:
 
   opencode:
     image: ghcr.io/samharbi/opencode-npu-stack:latest
+    profiles:
+      - opencode
     container_name: opencode
     restart: unless-stopped
     command: serve --hostname 0.0.0.0 --port 8080

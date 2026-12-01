@@ -86,12 +86,28 @@ Clone / download the repo and run (Tested on podman, docker may work):
 Then set an OpenCode server password (at minimum) in ``` config/secrets.env ```. An example file is provided in the same dir.
 
 ### 3. Start NPUStack
+
+Choose one UI profile; the backend and proxy start automatically:
+
 ```
-podman compose up
+podman compose --profile opencode up -d
 ```
+
+Or, to use OpenWebUI instead:
+
+```
+podman compose --profile openwebui up -d
+```
+
+OpenCode and OpenWebUI are separate profiles; enable only the one you want.
+OpenCode requires `config/secrets.env` (see the example above). OpenWebUI's
+FastFlowLM connection is configured in `openwebui.example.env`.
+
 Docker may also work, but NPUStack is tested and was designed with Podman in mind.
 
-OpenWebUI is available at [http://localhost:3000](http://localhost:3000). It connects to FastFlowLM over the compose network at `http://fastflowlm:52625/v1`; set `OPEN_WEBUI_PORT` to change the host port.
+When using the `openwebui` profile, OpenWebUI is available at
+[http://localhost:3000](http://localhost:3000); set `OPEN_WEBUI_PORT` to change
+the host port.
 
 <p align="center">
   <img src="./images/showcase-openwebui.png" width="85%" alt="OpenWebUI chat round-trip on NPUStack">

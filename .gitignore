@@ -10,3 +10,4 @@ workspace/*
 data/caddy*
 secrets.env
 *.env
+!openwebui.example.env
