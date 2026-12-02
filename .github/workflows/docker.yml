@@ -22,11 +22,17 @@ jobs:
           - name: opencode-npu-stack
             context: ./opencode/
             file: ./opencode/Dockerfile
+          - name: mcp-git-npu-stack
+            context: ./mcp-server-git/
+            file: ./mcp-server-git/Dockerfile
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
+          # The clone MCP source is a private submodule in another repository.
+          # Set SUBMODULES_TOKEN with read access to that repository.
+          token: ${{ secrets.SUBMODULES_TOKEN || secrets.GITHUB_TOKEN }}
           submodules: recursive
 
       - name: Set up Docker Buildx

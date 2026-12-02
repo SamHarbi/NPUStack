@@ -1,3 +1,6 @@
 [submodule "fastflowlm/external/fastflowlm"]
 	path = fastflowlm/external/fastflowlm
 	url = ../../ROCm/FastFlowLM.git
+[submodule "mcp-server-git/external/only-git-clone-mcp"]
+	path = mcp-server-git/external/only-git-clone-mcp
+	url = ../only-git-clone-mcp.git
