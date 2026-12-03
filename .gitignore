@@ -10,3 +10,5 @@ workspace/*
 data/caddy*
 secrets.env
 *.env
+__pycache__/
+config/.squid-allowlist.json.*

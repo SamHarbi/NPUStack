@@ -29,3 +29,25 @@ systemctl --user disable npustack.service
 The unit runs `podman compose up` in the foreground (`Type=simple`),
 so systemd can restart it on failure and `ExecStop` runs
 `podman compose down`.
+
+## Squid allowlist notifier
+
+`npustack-allowlist.service` follows the Squid container log and raises
+**Allow always** / **Block** desktop notifications for blocked domains. The
+service needs `notify-send` (`libnotify-bin` on Debian/Ubuntu) and a running
+notification daemon. It also needs `DISPLAY`/`WAYLAND_DISPLAY` available to the
+systemd user manager if your notification daemon requires them; most desktop
+sessions set these automatically.
+
+```bash
+cp runner/npustack-allowlist.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now npustack-allowlist.service
+```
+
+Check it with:
+
+```bash
+systemctl --user status npustack-allowlist.service
+journalctl --user -u npustack-allowlist.service -f
+```

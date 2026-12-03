@@ -99,6 +99,30 @@ See: [Runner Readme](./runner/README.md)
 ## Configuration
 See the ``` config/ ``` directory for config that is fed directly into their respective containers. 
 
+### Squid allowlist and runtime approvals
+Forward-proxy egress is controlled by `config/squid-allowlist.json`. Squid
+cannot read JSON directly, so the file is rendered into
+`config/squid-allowlist.conf`, which is mounted into the Squid container and
+included by `config/squid.conf`. `make up` renders it automatically; after
+editing the JSON by hand, run `make allowlist`.
+
+To allow new domains while the stack is running, start the notification
+watcher (requires `python3`, a desktop notification daemon, and `notify-send`
+from `libnotify-bin`):
+
+```bash
+make allowlist-watch
+```
+
+It follows the Squid container log and raises an **Allow always** / **Block**
+notification for each blocked domain, for example **Allow pypi.org?**. Choosing
+**Allow always** appends the domain to `config/squid-allowlist.json`, re-renders
+the Squid ACL, and sends Squid a reload signal. Choosing **Block** leaves the
+config unchanged. The watcher prefers Podman when both engines are installed;
+set `NPUSTACK_ENGINE=docker` when using Docker. See
+[Runner Readme](./runner/README.md) to run the watcher as a systemd user
+service.
+
 ### Supported Models
 For local FastFlowLM models running on the NPU, all models are supported as per upstream docs at: 
 - [FastFlowLM model specs / catalog](https://github.com/ROCm/FastFlowLM/blob/main/docs/models.md)

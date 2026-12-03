@@ -1,0 +1,16 @@
+[Unit]
+Description=NPUStack Squid allowlist notifier
+Documentation=file:%h/npu-llm/README.md
+After=npustack.service graphical-session.target
+PartOf=npustack.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/npu-llm
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+ExecStart=/usr/bin/python3 %h/npu-llm/scripts/squid-allowlist.py watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
