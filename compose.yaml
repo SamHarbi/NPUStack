@@ -127,6 +127,7 @@ services:
       - "${HTTP_PORT:-8080}:3080"       # reverse-proxy listener only
     volumes:
       - ./config/squid.conf:/etc/squid/squid.conf:ro
+      - ./config/squid-allowlist.conf:/etc/squid/allowlist.conf:ro
     networks:
       - cross_container   # talks to apps, serves fastflowlm's proxy requests
       - egress            # outbound internet access

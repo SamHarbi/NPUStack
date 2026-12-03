@@ -1,0 +1,13 @@
+{
+  "allowed_domains": [
+    ".huggingface.co",
+    ".hf.co",
+    ".opencode.ai",
+    ".cdn.hf.co",
+    ".github.com",
+    ".githubcopilot.com",
+    ".githubusercontent.com",
+    ".pypi.org",
+    ".pythonhosted.org"
+  ]
+}
